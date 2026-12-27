@@ -16,7 +16,7 @@ button:disabled{opacity:.45;cursor:default}
 
 main{max-width:1080px;margin:auto;padding:12px 14px 20px}
 header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-h1{font-size:clamp(17px,4vw,34px);white-space:nowrap;margin-right:auto}
+h1{font-size:24px;font-size:clamp(17px,4vw,34px);white-space:nowrap;margin-right:auto}
 #days{display:flex;gap:3px}
 #days span{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:800}
 #days .ok{background:var(--teal);color:#fff}#days .ng{background:var(--red);color:#fff}#days .now{background:var(--paper)}
@@ -28,7 +28,7 @@ h1{font-size:clamp(17px,4vw,34px);white-space:nowrap;margin-right:auto}
 .strip{display:flex;align-items:center;gap:12px;min-height:66px;padding:6px 12px;color:#fff}
 #floor{flex:none;width:66px;font:800 28px/1 Rounded,monospace;color:var(--lamp);text-align:center;font-variant-numeric:tabular-nums}
 #say{margin:0;font-weight:800;line-height:1.35;text-wrap:pretty}
-.lift svg{display:block;width:100%;aspect-ratio:400/262}
+.lift svg{display:block;width:100%;height:auto}
 #chips{position:absolute;left:6px;right:6px;bottom:6px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
 #chips span{background:var(--ink);color:#fff;border-radius:8px;padding:2px 9px;font-size:13px;font-weight:800}
 #chips .good{background:var(--teal)}#chips .bad{background:var(--red)}
@@ -60,7 +60,7 @@ h1{font-size:clamp(17px,4vw,34px);white-space:nowrap;margin-right:auto}
 .sub{width:100%;margin-top:9px;font-weight:800}
 
 .panel{background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:16px 18px 18px}
-.panel h2{font-size:clamp(23px,6.6vw,30px);line-height:1.3;margin-bottom:12px}
+.panel h2{font-size:24px;font-size:clamp(23px,6.6vw,30px);line-height:1.3;margin-bottom:12px}
 .panel h3{font-size:16px;margin:16px 0 4px}
 .panel p{margin:9px 0}.panel ol{padding-left:1.4em;margin:12px 0}
 .big{font-size:56px;color:var(--red)}
@@ -77,10 +77,11 @@ summary{padding:10px 0;cursor:pointer;font-weight:800}
 @media(max-width:700px){
  main{padding:4px 10px 12px}
  header{margin-bottom:2px;gap:6px}#days{gap:2px}#days span{width:24px;height:24px}#mute{width:36px}
- h1{font-size:clamp(14px,4.4vw,19px)}
+ h1{font-size:16px;font-size:clamp(14px,4.4vw,19px)}
  .game{grid-template-columns:minmax(0,1fr);gap:8px}
  .strip{min-height:58px;padding:4px 10px}#floor{width:56px;font-size:24px}#say{font-size:15px}
- .lift svg{aspect-ratio:auto;height:clamp(112px,calc(100dvh - 526px),250px)}
+ /* 古いWebViewは clamp と dvh を読めないので、vh を先に書く */
+ .lift svg{height:calc(100vh - 526px);height:calc(100dvh - 526px);min-height:112px;max-height:250px}
  #hint{margin:6px 0;font-size:14px}
  .row button{font-size:13.5px;min-height:62px}
 }
