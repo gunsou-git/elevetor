@@ -39,6 +39,7 @@ def shot(name):
 
 adb('install', '-r', sys.argv[1])
 adb('logcat', '-c', check=False)
+adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed')  # 全画面の案内を出さない
 print('WebView', re.findall(r'versionName=(\S+)', adb('shell', 'dumpsys', 'package', 'com.google.android.webview', check=False))[:1])
 adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity')
 _, start = find('エレベーターに乗る', wait=180); shot('title'); tap(start)
@@ -76,7 +77,7 @@ if '--ads' in sys.argv:  # 無料の言い直しを使ったあと、テスト�
         ns = nodes()
         if any('火曜の' in t for t, _ in ns): print('広告のあと、言い直しが始まった'); break
         for t, n in ns:
-            if t.strip().lower() in ('close', 'close ad', 'close button', '閉じる', '×', 'x') or 'close' in (n.get('resource-id') or '').lower():
+            if t.strip().lower() in ('close', 'close ad', 'close button', '閉じる', '×', 'x', 'got it') or 'close' in (n.get('resource-id') or '').lower():
                 tap(n); break
         time.sleep(3)
     else:
