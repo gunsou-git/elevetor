@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>言い訳エレベーター</title>
+<meta name="claude:search" content="上司と乗り合わせたエレベーターで、30秒以内に3枚の言葉カードを選び、遅刻の言い訳を完成させるコメディゲーム。月曜から金曜まで5人の上司に挑み、週の後半は自分がついた嘘を問い詰められる。毎日全員が同じお題に挑む「今日の言い訳」つき。黄色い壁のエレベーターを描いたイラスト調。カードゲーム、パーティーゲーム、excuse game。">
+<meta name="description" content="30階に着くまでに、遅刻の言い訳を言い切れ。3枚のカードで上司を納得させるコメディゲーム。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4b92f">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<main>
+<header><h1>言い訳エレベーター</h1><div id="days" aria-label="今週の結果"></div><button id="mute" aria-pressed="false" aria-label="音を消す"></button></header>
+<div class="game">
+<div class="lift" id="lift">
+<div class="strip"><b id="floor">1F</b><p id="say" role="status"></p></div>
+<svg viewBox="0 118 400 262" preserveAspectRatio="xMidYMin slice" role="img" aria-label="エレベーターの中で上司と並んで立っている">
+<rect y="100" width="400" height="280" fill="#dc941b"/><path d="M0 0H60V310L0 380ZM400 0H340V310L400 380Z" fill="#a9620f"/>
+<rect x="60" y="60" width="280" height="250" fill="#fff3c4"/><path d="M60 60H340V230H60Z" fill="#8fd0dc"/><path d="M80 230v-60h34v60ZM124 230v-92h42v92ZM180 230v-48h30v48ZM220 230v-104h40v104ZM272 230v-70h46v70Z" fill="#4f9fae"/><path d="M60 230H340V310H60Z" fill="#c9b78c"/>
+<g id="doorL"><path d="M60 60H200V310H60Z" fill="#f7cf6a" stroke="#3b1021" stroke-width="4"/><path d="M85 60h34L74 310H64V170Z" fill="#ffe7a5"/></g>
+<g id="doorR"><path d="M200 60H340V310H200Z" fill="#f7cf6a" stroke="#3b1021" stroke-width="4"/><path d="M230 60h22L216 310h-14V230Z" fill="#ffe7a5"/></g>
+<path d="M0 0H60V310L0 380ZM400 0H340V310L400 380Z" fill="#a9620f"/><path d="M60 60V310M340 60V310" stroke="#3b1021" stroke-width="4"/>
+<path d="M60 310H340L400 380H0Z" fill="#8f1f2d"/><path d="M92 322H308L330 350H70Z" fill="#b9303a"/>
+<g fill="#fff8e6" stroke="#3b1021" stroke-width="2"><rect x="354" y="160" width="28" height="90" rx="5" fill="#dcc"/><circle cx="368" cy="178" r="7"/><circle cx="368" cy="204" r="7" fill="#d93a2b"/><circle cx="368" cy="230" r="7"/></g>
+<g id="crowd"></g><g id="guest"></g><g id="me"></g><g id="boss"></g>
+</svg>
+<div id="chips"></div>
+</div>
+<section>
+<div id="play" hidden>
+<div class="bar" aria-label="残り時間"><i id="time"></i></div>
+<div id="hint"></div><div id="cards"></div>
+<div class="act" id="act"><button id="redraw">引き直す<br>−5秒</button><button id="speak" class="go">言い訳する！</button></div>
+</div>
+<div id="panel" class="panel"></div>
+</section>
+</div></main>
+<script src="js/data.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/main.js"></script>
+</body></html>

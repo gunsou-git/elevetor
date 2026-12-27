@@ -1,0 +1,87 @@
+@font-face{font-family:Dela;src:url(../fonts/dela.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rounded;font-weight:500;src:url(../fonts/rounded-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rounded;font-weight:800;src:url(../fonts/rounded-800.woff2) format("woff2");font-display:swap}
+/* 数字と英字 */
+@font-face{font-family:Dela;src:url(../fonts/dela-latin.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:Rounded;font-weight:500;src:url(../fonts/rounded-500-latin.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:Rounded;font-weight:800;src:url(../fonts/rounded-800-latin.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+:root{color-scheme:light;--wall:#f4b92f;--ink:#3b1021;--red:#c93022;--teal:#0b6f73;--paper:#fff8e6;--lamp:#ffd95e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:500 16px/1.5 Rounded,"Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big,.pt{font-family:Dela,"Hiragino Kaku Gothic StdN",sans-serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,summary:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+
+main{max-width:1080px;margin:auto;padding:12px 14px 20px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+h1{font-size:clamp(17px,4vw,34px);white-space:nowrap;margin-right:auto}
+#days{display:flex;gap:3px}
+#days span{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:800}
+#days .ok{background:var(--teal);color:#fff}#days .ng{background:var(--red);color:#fff}#days .now{background:var(--paper)}
+#mute{width:44px;padding:0;display:grid;place-items:center;border:0;background:none}
+#mute svg{width:26px;height:26px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+
+.lift{position:relative;border:5px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--ink)}
+.strip{display:flex;align-items:center;gap:12px;min-height:66px;padding:6px 12px;color:#fff}
+#floor{flex:none;width:66px;font:800 28px/1 Rounded,monospace;color:var(--lamp);text-align:center;font-variant-numeric:tabular-nums}
+#say{margin:0;font-weight:800;line-height:1.35;text-wrap:pretty}
+.lift svg{display:block;width:100%;aspect-ratio:400/262}
+#chips{position:absolute;left:6px;right:6px;bottom:6px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+#chips span{background:var(--ink);color:#fff;border-radius:8px;padding:2px 9px;font-size:13px;font-weight:800}
+#chips .good{background:var(--teal)}#chips .bad{background:var(--red)}
+#doorL,#doorR{transition:transform .5s}
+.open #doorL{transform:translateX(-132px)}.open #doorR{transform:translateX(132px)}
+#guest,#crowd{transition:transform .5s;transform:translateX(420px)}
+#guest.in,#crowd.in{transform:none}
+.happy #boss{animation:hop .4s 4 alternate}.angry #boss{animation:shake .12s 8 alternate}
+.stop svg{animation:shake .08s 6 alternate}
+@keyframes hop{to{transform:translateY(-14px)}}
+@keyframes shake{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+
+.bar{height:16px;border:3px solid var(--ink);border-radius:9px;background:var(--paper);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--red);transform-origin:left}
+.stop~section .bar i,.bar.frozen i{background:var(--teal)}
+#hint{margin:8px 0;padding:7px 12px;background:var(--ink);color:#fff3d0;border-radius:12px;font-size:15px;line-height:1.4}
+#hint b{display:flex;justify-content:space-between;color:var(--lamp)}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:8px}
+.row button,.ask button{padding:5px 6px;font-size:14px;font-weight:800;line-height:1.35;min-height:66px;box-shadow:0 4px 0 var(--ink);text-wrap:balance}
+.row button[aria-pressed=true]{background:var(--teal);color:#fff;transform:translateY(4px);box-shadow:none}
+.row button.blocked{background:#8a6a3c;color:#fff;opacity:1}
+.ask{display:grid;gap:9px}
+.ask button{font-size:16px;min-height:58px;text-align:left;padding:8px 14px}
+.ask .right{background:var(--teal);color:#fff}.ask .wrong{background:var(--red);color:#fff}
+.ask button:disabled{opacity:1}
+.act{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
+.act button{line-height:1.25}
+.go{background:var(--red);color:#fff;font-weight:800;font-size:18px;width:100%;padding:10px}
+.sub{width:100%;margin-top:9px;font-weight:800}
+
+.panel{background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:16px 18px 18px}
+.panel h2{font-size:clamp(23px,6.6vw,30px);line-height:1.3;margin-bottom:12px}
+.panel h3{font-size:16px;margin:16px 0 4px}
+.panel p{margin:9px 0}.panel ol{padding-left:1.4em;margin:12px 0}
+.big{font-size:56px;color:var(--red)}
+.panel ul{list-style:none;margin:10px 0;padding:0}
+.panel ul li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #3b102133;padding:3px 0}
+.quote{font-weight:800;font-size:18px;text-wrap:pretty}
+.book{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:4px 12px;margin:12px 0}
+.book li{justify-content:flex-start;font-size:15px;line-height:1.45}
+.book li b{flex:none}.book li:last-child{border:0}
+.book h3{margin-top:6px}
+summary{padding:10px 0;cursor:pointer;font-weight:800}
+.note{font-size:14px}
+
+@media(max-width:700px){
+ main{padding:4px 10px 12px}
+ header{margin-bottom:2px;gap:6px}#days{gap:2px}#days span{width:24px;height:24px}#mute{width:36px}
+ h1{font-size:clamp(14px,4.4vw,19px)}
+ .game{grid-template-columns:minmax(0,1fr);gap:8px}
+ .strip{min-height:58px;padding:4px 10px}#floor{width:56px;font-size:24px}#say{font-size:15px}
+ .lift svg{aspect-ratio:auto;height:clamp(112px,calc(100dvh - 526px),250px)}
+ #hint{margin:6px 0;font-size:14px}
+ .row button{font-size:13.5px;min-height:62px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

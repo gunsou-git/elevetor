@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+
+// ゲーム本体はリポジトリ直下のWeb版と同じファイルを使う
+def web = tasks.register('copyWeb', Sync) {
+    from(rootProject.file('..')) { include 'index.html', 'css/**', 'js/**', 'fonts/**' }
+    into layout.buildDirectory.dir('generated/web/www')
+}
+
+android {
+    namespace 'io.github.gunsougit.elevetor'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.gunsougit.elevetor' // ストア公開後は変更できない
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/web')
+}
+tasks.named('preBuild') { dependsOn web }
