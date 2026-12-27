@@ -27,6 +27,14 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: AABの署名を確かめる
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          if [ -z "$KEYSTORE_FILE" ]; then echo "署名: 鍵が未登録なので未署名"; exit 0; fi
+          jarsigner -verify "$AAB" | tee verify.txt
+          grep -q "jar verified" verify.txt
+          keytool -printcert -jarfile "$AAB" | grep -E "Owner|Valid|SHA256:"
+          echo "署名: OK"
       - uses: actions/upload-artifact@v4
         with:
           name: iiwake-elevator-debug
