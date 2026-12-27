@@ -16,6 +16,19 @@ android {
         versionCode 1
         versionName '1.0.0'
     }
+    // 署名の鍵はリポジトリに置かず、環境変数で渡す。なければ未署名のまま作る
+    def ks = System.getenv('KEYSTORE_FILE')
+    if (ks) {
+        signingConfigs {
+            upload {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+        buildTypes.release.signingConfig signingConfigs.upload
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/web')
 }

@@ -36,6 +36,21 @@ cd android && ./gradlew assembleDebug  # APKを作る（JDK 17とAndroid SDKが�
 
 `main` に入れるとGitHub ActionsがテストとAPKの作成を行う。APKはActionsの実行結果にある `iiwake-elevator-debug` から取れる。
 
+Android 8とAndroid 16のエミュレーターでも起動し、1日分を遊べるかを確かめる（`tools/smoke.py`）。
+
+### Google Playに出すファイル（AAB）
+
+`iiwake-elevator-play` がストア用のAAB。リポジトリの Settings > Secrets and variables > Actions に次の4つを登録すると署名される。未登録なら未署名で、ストアには出せない。
+
+| 名前 | 内容 |
+|---|---|
+| `KEYSTORE_BASE64` | 鍵ファイルをBase64にした文字列 |
+| `KEYSTORE_PASSWORD` | 鍵ファイルのパスワード |
+| `KEY_ALIAS` | 鍵の名前 |
+| `KEY_PASSWORD` | 鍵のパスワード |
+
+鍵とパスワードはリポジトリに入れない。更新を出すたびに `android/app/build.gradle` の `versionCode` を1つ増やす。
+
 文章を変えて新しい漢字を使ったら、`tools/subset_fonts.py` でフォントを作り直す。
 
 カードには病気、事故、不幸を題材にしない。
