@@ -21,9 +21,12 @@ def find(*words, wait=90):
         for t, n in seen:
             if any(w in t for w in words):
                 return t, n
-            if "isn't responding" in t:  # エミュレーター自身の応答待ち表示
+            # ほかのアプリの警告だけ閉じる。このゲームが落ちた警告なら失敗にする
+            if "isn't responding" in t or 'has stopped' in t or 'keeps stopping' in t:
+                if '言い訳' in t: sys.exit('アプリの警告: ' + t)
+                print('ほかのアプリの警告を閉じた:', t)
                 for t2, n2 in seen:
-                    if t2 == 'Wait': tap(n2)
+                    if t2 in ('Wait', 'Close app'): tap(n2); break
         time.sleep(1)
     shot('failed')
     sys.exit(f'見つからない: {words}\n画面: {[t for t, _ in seen if t]}')
@@ -36,9 +39,15 @@ def shot(name):
 
 adb('install', '-r', sys.argv[1])
 adb('logcat', '-c', check=False)
+print('WebView', re.findall(r'versionName=(\S+)', adb('shell', 'dumpsys', 'package', 'com.google.android.webview', check=False))[:1])
 adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity')
 _, start = find('エレベーターに乗る', wait=180); shot('title'); tap(start)
 find('曜の'); shot('play')
+_, go = find('言い訳する')
+box = list(map(int, re.findall(r'\d+', go.get('bounds'))))
+w, h = map(int, re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))[-1])
+print('ボタンの位置', box, '画面', w, h)
+if box[2] > w or box[3] > h or box[3] - box[1] < 60: sys.exit('ボタンが画面に収まっていない')
 t, _ = find('言い訳成立', '言い訳失敗'); shot('result'); print('結果画面:', t)   # 30秒待つと時間切れになる
 _, nxt = find('翌朝も遅刻する'); tap(nxt)
 find('火曜の'); print('火曜に進んだ')
