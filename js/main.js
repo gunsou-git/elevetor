@@ -258,7 +258,8 @@
       <button class="sub" id="daily">今日の言い訳${done ? '（結果を見る）' : '（1日1回）'}</button>
       <ol><li>ヒントから、上司の好きな話と苦手な話を読む</li><li>各段から1枚ずつ、計3枚のカードを選ぶ</li><li>30秒以内に言い切る。早いほど高得点</li></ol>
       <details><summary>点の取り方</summary><p>同じ話題で3枚そろえると+25点。3枚ともばらばらでも、変なのに言い切ったので+25点。2枚だけそろえると+10点。</p><p>途中で乗ってくる人の一言で、有利な話題と不利な話題が変わる。昨日と同じ話題は少し減点。</p><p>水曜からは、前についた嘘を問い詰められる。失敗やつじつまの合わない答えがあると疑われ、合格ラインが上がる。</p></details>
-      ${DB.weeks ? `<details><summary>遊んだ記録</summary><ul><li><span>始めた週</span><b>${DB.weeks}</b></li><li><span>金曜まで終えた週</span><b>${DB.done}</b></li><li><span>シェアした回数</span><b>${DB.shares}</b></li><li><span>自己ベスト</span><b>${DB.best}点</b></li></ul></details>` : ''}`,
+      ${DB.weeks ? `<details><summary>遊んだ記録</summary><ul><li><span>始めた週</span><b>${DB.weeks}</b></li><li><span>金曜まで終えた週</span><b>${DB.done}</b></li><li><span>シェアした回数</span><b>${DB.shares}</b></li><li><span>自己ベスト</span><b>${DB.best}点</b></li></ul></details>` : ''}
+      <p class="note"><a href="privacy.html">プライバシーポリシー</a></p>`,
       { start: fresh, resume, daily });
   }
 

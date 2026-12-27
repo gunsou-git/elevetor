@@ -72,7 +72,7 @@ h1{font-size:24px;font-size:clamp(17px,4vw,34px);white-space:nowrap;margin-right
 .book li b{flex:none}.book li:last-child{border:0}
 .book h3{margin-top:6px}
 summary{padding:10px 0;cursor:pointer;font-weight:800}
-.note{font-size:14px}
+.note{font-size:14px}.note a{color:inherit;display:inline-block;padding:8px 0}
 
 @media(max-width:700px){
  main{padding:4px 10px 12px}
