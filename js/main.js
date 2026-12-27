@@ -187,17 +187,30 @@
     opened = true;
   }
 
+  // 広告はAndroidアプリだけ。各曜日1回まで、動画を最後まで見ると言い直せる
+  const app = window.AndroidApp && window.AndroidApp.showAd ? window.AndroidApp : null;
+  const redo = () => { S.log.length = S.day; keep(); begin(); };
+  window.onAdReady = () => { const b = $('adretry'); if (b) b.hidden = false; };
+  window.onAdResult = ok => {
+    const b = $('adretry'); if (!b || !S) return;
+    if (ok) { S.adDay = S.day; return redo(); }
+    b.disabled = false; b.textContent = '最後まで見ると言い直せます'; b.hidden = !app.adReady();
+  };
+  function watch() { const b = $('adretry'); b.disabled = true; b.textContent = '動画を開いています…'; app.showAd(); }
+
   function dayPanel() {
     const e = S.log[S.day], last = S.day === 4, n = last ? 0 : RULE.asks[S.day + 1];
     const up = Logic.suspicion(S.log), next = Logic.passLine(S.log);
     panel(`${verdict(e)}
       <button class="go" id="next">${last ? '今週の結果を見る' : '翌朝も遅刻する'}</button>
       ${!e.pass && !S.retried ? '<button class="sub" id="retry">もう一度言い直す（週に1回だけ）</button>' : ''}
+      ${!e.pass && S.retried && app && S.adDay !== S.day ? `<button class="sub" id="adretry" ${app.adReady() ? '' : 'hidden'}>動画広告を見て言い直す</button>` : ''}
       ${last ? '' : book()}
       ${n ? `<p class="note">明日の上司は、手帳の嘘について${n}回問い詰めてくる。覚えておこう。</p>` : ''}
       ${up && !last ? `<p class="note">疑われている。明日の合格ラインは${next}点。</p>` : ''}`, {
       next: () => { S.day++; keep(); S.day < 5 ? begin() : end(); },
-      retry: () => { S.retried = true; S.log.length = S.day; keep(); begin(); },
+      retry: () => { S.retried = true; redo(); },
+      adretry: watch,
     });
   }
 
@@ -259,8 +272,8 @@
       <ol><li>ヒントから、上司の好きな話と苦手な話を読む</li><li>各段から1枚ずつ、計3枚のカードを選ぶ</li><li>30秒以内に言い切る。早いほど高得点</li></ol>
       <details><summary>点の取り方</summary><p>同じ話題で3枚そろえると+25点。3枚ともばらばらでも、変なのに言い切ったので+25点。2枚だけそろえると+10点。</p><p>途中で乗ってくる人の一言で、有利な話題と不利な話題が変わる。昨日と同じ話題は少し減点。</p><p>水曜からは、前についた嘘を問い詰められる。失敗やつじつまの合わない答えがあると疑われ、合格ラインが上がる。</p></details>
       ${DB.weeks ? `<details><summary>遊んだ記録</summary><ul><li><span>始めた週</span><b>${DB.weeks}</b></li><li><span>金曜まで終えた週</span><b>${DB.done}</b></li><li><span>シェアした回数</span><b>${DB.shares}</b></li><li><span>自己ベスト</span><b>${DB.best}点</b></li></ul></details>` : ''}
-      <p class="note"><a href="privacy.html">プライバシーポリシー</a></p>`,
-      { start: fresh, resume, daily });
+      <p class="note"><a href="privacy.html">プライバシーポリシー</a></p>${app && app.adPrivacyNeeded() ? '<button class="sub" id="adprivacy">広告のプライバシー設定</button>' : ''}`,
+      { start: fresh, resume, daily, adprivacy: () => app.adPrivacy() });
   }
 
   // Androidの戻るボタン。true ならアプリを閉じない

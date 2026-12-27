@@ -49,6 +49,10 @@ Android 8とAndroid 16のエミュレーターでも起動し、1日分を遊べ
 | `KEY_ALIAS` | 鍵の名前 |
 | `KEY_PASSWORD` | 鍵のパスワード |
 
+### 広告（AdMob）
+
+普段のビルドはすべてGoogleのテスト用広告になる。本番の広告を入れるのは、ActionsのAndroidを「Run workflow」で動かし、`live_ads` にチェックを入れたときだけ。できたファイルの名前は `iiwake-elevator-play-LIVE-ADS` になる。本番の広告を自分で押すとAdMobのアカウントが止められるので、試すときはテスト用広告の版を使う。
+
 鍵とパスワードはリポジトリに入れない。更新を出すたびに `android/app/build.gradle` の `versionCode` を1つ増やす。
 
 文章を変えて新しい漢字を使ったら、`tools/subset_fonts.py` でフォントを作り直す。

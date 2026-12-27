@@ -1,18 +1,23 @@
 name: Android
 on:
-  push: { branches: [main] }
+  push: { branches: [main, admob] }
   pull_request:
   workflow_dispatch:
+    inputs:
+      live_ads:
+        description: 本番の広告を入れる（ストアに出す版だけ）
+        type: boolean
+        default: false
 permissions: { contents: read }
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: node --test test/logic.test.js
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 17 }
       - name: 署名の鍵を用意（登録されているときだけ）
         env: { KEYSTORE_BASE64: '${{ secrets.KEYSTORE_BASE64 }}' }
@@ -24,6 +29,7 @@ jobs:
       - run: ./gradlew assembleDebug bundleRelease --no-daemon
         working-directory: android
         env:
+          LIVE_ADS: ${{ inputs.live_ads == true }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -35,19 +41,20 @@ jobs:
           grep -q "jar verified" verify.txt
           keytool -printcert -jarfile "$AAB" | grep -E "Owner|Valid|SHA256:"
           echo "署名: OK"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: iiwake-elevator-debug
+          name: iiwake-elevator-debug${{ inputs.live_ads == true && '-LIVE-ADS' || '' }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: iiwake-elevator-play
+          name: iiwake-elevator-play${{ inputs.live_ads == true && '-LIVE-ADS' || '' }}
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
   emulator:
     needs: build
+    if: ${{ inputs.live_ads != true }} # 自動操作で本番の広告を表示しない
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -57,8 +64,8 @@ jobs:
           - { api: 26, target: google_apis }
           - { api: 36, target: google_apis }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with: { name: iiwake-elevator-debug }
       - name: エミュレーターを速くする
         run: |
@@ -70,9 +77,9 @@ jobs:
           target: ${{ matrix.target }}
           arch: x86_64
           profile: pixel_2
-          script: python3 tools/smoke.py app-debug.apk
+          script: python3 tools/smoke.py app-debug.apk ${{ matrix.api == 36 && '--ads' || '' }}
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: screens-api${{ matrix.api }}
           path: shot-*.png

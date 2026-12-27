@@ -16,10 +16,11 @@ import android.widget.FrameLayout;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
-/** アプリに同梱したゲームを表示するだけの画面。通信はしない（INTERNET権限なし）。 */
+/** アプリに同梱したゲームを表示する画面。通信するのは広告だけ。 */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
+    private Ads ads;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -46,8 +47,15 @@ public class MainActivity extends Activity {
             });
         }
         setContentView(root);
+        ads = new Ads(this, new Ads.Listener() {
+            @Override public void onReady() { js("window.onAdReady && window.onAdReady()"); }
+            @Override public void onResult(boolean earned) { js("window.onAdResult && window.onAdResult(" + earned + ")"); }
+        });
+        ads.start();
         web.loadUrl("https://" + HOST + "/index.html");
     }
+
+    private void js(String code) { if (!isDestroyed()) web.evaluateJavascript(code, null); }
 
     @Override protected void onPause() { super.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
@@ -75,7 +83,11 @@ public class MainActivity extends Activity {
         }
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
-            return !HOST.equals(req.getUrl().getHost());
+            if (HOST.equals(req.getUrl().getHost())) return false;
+            if (req.hasGesture() && "https".equals(req.getUrl().getScheme())) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, req.getUrl())); } catch (android.content.ActivityNotFoundException e) { /* ブラウザがない */ }
+            }
+            return true;
         }
         private String mime(String p) {
             if (p.endsWith(".html")) return "text/html";
@@ -87,6 +99,11 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface public boolean adReady() { return ads != null && ads.ready(); }
+        @JavascriptInterface public void showAd() { runOnUiThread(() -> ads.show()); }
+        @JavascriptInterface public boolean adPrivacyNeeded() { return ads != null && ads.privacyOptionsRequired(); }
+        @JavascriptInterface public void adPrivacy() { runOnUiThread(() -> ads.privacyOptions()); }
+
         @JavascriptInterface
         public void share(String text) {
             Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);

@@ -55,6 +55,32 @@ adb('shell', 'input', 'keyevent', 'BACK'); find('から続ける'); print('戻�
 adb('shell', 'am', 'force-stop', PKG)
 adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity')
 find('火曜から続ける'); print('再起動後も続きが残る')
+if '--ads' in sys.argv:  # 無料の言い直しを使ったあと、テスト用広告を見て言い直せるか
+    tap(find('火曜から続ける')[1])
+    seen_ad = False
+    for _ in range(4):
+        t, _n = find('言い訳成立', '言い訳失敗')
+        adb('shell', 'input', 'swipe', '540', '1500', '540', '900', '300')
+        t, n = find('動画広告を見て', 'もう一度言い直す', wait=60); print('ボタン:', t)
+        tap(n)
+        if '動画広告' in t: seen_ad = True; break
+        find('火曜の')
+    if not seen_ad: sys.exit('広告のボタンが出ない')
+    time.sleep(8); shot('ad')
+    top = adb('shell', 'dumpsys', 'activity', 'activities', check=False)
+    act = re.findall(r'(?:topResumedActivity|mResumedActivity|ResumedActivity)\S* .*?(\S+/\S+)', top)[:1]; print('前面:', act)
+    if not act or 'MainActivity' in act[0]:
+        print(adb('logcat', '-d', '-s', 'Ads')); sys.exit('広告が表示されない')
+    end = time.time() + 90
+    while time.time() < end:
+        ns = nodes()
+        if any('火曜の' in t for t, _ in ns): print('広告のあと、言い直しが始まった'); break
+        for t, n in ns:
+            if t.strip().lower() in ('close', 'close ad', 'close button', '閉じる', '×', 'x') or 'close' in (n.get('resource-id') or '').lower():
+                tap(n); break
+        time.sleep(3)
+    else:
+        shot('ad-stuck'); print([(t, n.get('resource-id'), n.get('class'), n.get('bounds')) for t, n in nodes()][:40]); sys.exit('広告を閉じたあとに戻れない')
 log = adb('logcat', '-d')
 if 'FATAL EXCEPTION' in log and PKG in log.split('FATAL EXCEPTION', 1)[1][:400]:
     sys.exit('アプリが落ちた')

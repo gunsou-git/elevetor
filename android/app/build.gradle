@@ -6,15 +6,24 @@ def web = tasks.register('copyWeb', Sync) {
     into layout.buildDirectory.dir('generated/web/www')
 }
 
+// 本番の広告は LIVE_ADS=true のときだけ。それ以外はGoogleのテスト用広告にする
+def live = System.getenv('LIVE_ADS') == 'true'
+def adApp = live ? 'ca-app-pub-7143545559686919~9481660659' : 'ca-app-pub-3940256099942544~3347511713'
+def adRetry = live ? 'ca-app-pub-7143545559686919/1130408241' : 'ca-app-pub-3940256099942544/5224354917'
+
 android {
+    buildFeatures { buildConfig = true }
     namespace 'io.github.gunsougit.elevetor'
     compileSdk 36
     defaultConfig {
         applicationId 'io.github.gunsougit.elevetor' // ストア公開後は変更できない
         minSdk 26
         targetSdk 36
-        versionCode 2
-        versionName '1.0.1'
+        versionCode 3
+        versionName '1.1.0'
+        manifestPlaceholders = [adApp: adApp]
+        buildConfigField 'String', 'AD_APP', "\"${adApp}\""
+        buildConfigField 'String', 'AD_RETRY', "\"${adRetry}\""
     }
     // 署名の鍵はリポジトリに置かず、環境変数で渡す。なければ未署名のまま作る
     def ks = System.getenv('KEYSTORE_FILE')
@@ -31,5 +40,9 @@ android {
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/web')
+}
+dependencies {
+    implementation 'com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
 }
 tasks.named('preBuild') { dependsOn web }
